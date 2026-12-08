@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../../fixtures/test";
 import { AuthApi } from "../../api/clients/AuthApi";
 import type { User } from "../../api/types";
 import { buildUser } from "../../test-data/factories";
