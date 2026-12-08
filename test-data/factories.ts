@@ -11,7 +11,7 @@ import type {
 } from "../api/types";
 
 // 8 random characters, for example "3f9a1c2e".
-const uniqueId = (): string => randomUUID().slice(0, 8);
+export const uniqueId = (): string => randomUUID().slice(0, 8);
 
 export function buildUser(
   overrides: Partial<RegisterInput> = {},

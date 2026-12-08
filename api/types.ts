@@ -5,12 +5,7 @@
 export type Role = "admin" | "customer";
 
 export type Genre =
-  | "Fiction"
-  | "Fantasy"
-  | "Science"
-  | "History"
-  | "Technology"
-  | "Kids";
+  "Fiction" | "Fantasy" | "Science" | "History" | "Technology" | "Kids";
 
 export type OrderStatus = "placed" | "cancelled";
 

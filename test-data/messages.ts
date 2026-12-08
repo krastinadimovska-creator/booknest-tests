@@ -20,4 +20,6 @@ export const REGISTRATION_ERRORS = {
 export const UI_TEXTS = {
   accountCreated: "Account created. You can log in now.",
   greeting: (name: string) => `Hello, ${name}`,
+  booksFound: (count: number) =>
+    count === 1 ? "1 book found" : `${count} books found`,
 } as const;
