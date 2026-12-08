@@ -5,6 +5,7 @@
 //   customer      a brand-new customer (unique email), registered and logged in through the API
 //   customerPage  the browser page, already logged in as that customer
 //   books         creates books through the admin API and deletes them after the test
+//   header, loginPage, registerPage   page objects, ready to use
 //
 // Everything is prepared through the API, so no test spends time clicking through login.
 import {
@@ -26,6 +27,9 @@ import type {
   RegisterInput,
   User,
 } from "../api/types";
+import { HeaderComponent } from "../pages/HeaderComponent";
+import { LoginPage } from "../pages/LoginPage";
+import { RegisterPage } from "../pages/RegisterPage";
 import { buildBook, buildUser } from "../test-data/factories";
 import { ADMIN } from "../test-data/users";
 
@@ -57,6 +61,9 @@ type Fixtures = {
   customer: Customer;
   customerPage: Page;
   books: BooksData;
+  header: HeaderComponent;
+  loginPage: LoginPage;
+  registerPage: RegisterPage;
 };
 
 type Playwright = PlaywrightWorkerArgs["playwright"];
@@ -152,6 +159,17 @@ export const test = base.extend<Fixtures>({
     // Cleanup. Deleting a book also removes it from every cart.
     for (const id of createdIds) await adminApi.books.delete(id);
   },
+  // Page objects. They use the same `page` as customerPage, so after customerPage they act
+   // as the logged-in customer.
+   header: async ({ page }, use) => {
+     await use(new HeaderComponent(page));
+   },
+   loginPage: async ({ page }, use) => {
+     await use(new LoginPage(page));
+   },
+   registerPage: async ({ page }, use) => {
+     await use(new RegisterPage(page));
+   },
 });
 
 export { expect };
