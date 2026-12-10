@@ -7,6 +7,7 @@ export const API_ERRORS = {
   adminRequired: "Admin role required",
   invalidPromo: "Promo code is not valid",
   invalidPostcode: "Postcode must be exactly 4 digits",
+  outOfStock: (title: string) => `"${title}" is out of stock`,
 } as const;
 
 // Shown by the API and, word for word, on the registration page.
