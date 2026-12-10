@@ -1,5 +1,5 @@
 // Demo accounts that BookNest creates on every start (see app/server.mjs).
-// Tests that change data create their own users instead (factories.ts, step 5).
+// Tests that change data create their own users instead (factories.ts).
 
 export const ADMIN = {
   name: "Admin",
