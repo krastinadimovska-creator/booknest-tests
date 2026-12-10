@@ -1,11 +1,12 @@
 import { test, expect } from "../../fixtures/test";
 import { expectStatus } from "../../api/expectStatus";
 import type { Book, Cart } from "../../api/types";
+import { PROMO_PERCENT } from "../../test-data/business-rules";
 import { buildAddress } from "../../test-data/factories";
 import { UI_TEXTS } from "../../test-data/messages";
 
 test.describe("D1, D3, D6: a customer places an order with a promo code", () => {
-  test("2 copies of a €30.00 book with WELCOME10: order total €54.00, cart emptied, stock reduced", async ({
+  test("an order of 2 copies of a €30.00 book with WELCOME10 totals €54.00, empties the cart and reduces the stock", async ({
     page,
     customer,
     customerPage, // logs the browser in as `customer`
@@ -14,8 +15,10 @@ test.describe("D1, D3, D6: a customer places an order with a promo code", () => 
     orderPage,
   }) => {
     // Prepared through the API: our own book (10 in stock), 2 copies in the cart.
-    const book = await books.create({ price: 30, stock: 10 });
-    await customer.api.cart.addItem(book.id, 2);
+    const initialStock = 10;
+    const quantity = 2;
+    const book = await books.create({ price: 30, stock: initialStock });
+    await customer.api.cart.addItem(book.id, quantity);
     const address = buildAddress();
 
     await test.step("Apply the promo code WELCOME10", async () => {
@@ -25,7 +28,7 @@ test.describe("D1, D3, D6: a customer places an order with a promo code", () => 
       // Expected values from the README rules: 2 x 30.00 = 60.00, 10% off = 6.00,
       // 54.00 is €50 or more -> free shipping.
       await expect(checkoutPage.message).toHaveText(
-        UI_TEXTS.promoApplied("WELCOME10", 10),
+        UI_TEXTS.promoApplied("WELCOME10", PROMO_PERCENT.WELCOME10),
       );
       await expect(checkoutPage.discount).toHaveText(`-${UI_TEXTS.price(6)}`);
       await expect(checkoutPage.total).toHaveText(UI_TEXTS.price(54));
@@ -51,7 +54,7 @@ test.describe("D1, D3, D6: a customer places an order with a promo code", () => 
         await customer.api.books.get(book.id),
         200,
       );
-      expect(bookAfter.stock).toBe(8);
+      expect(bookAfter.stock).toBe(initialStock - quantity);
     });
   });
 });

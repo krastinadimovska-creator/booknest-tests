@@ -46,6 +46,7 @@ test-data/
   users.ts            demo accounts
   factories.ts        unique test data: buildUser, buildBook, buildAddress
   messages.ts         every text the tests expect from the app, in one place
+  business-rules.ts   shipping fee, free-shipping threshold, quantity limits, promo percentages
   *-cases.ts          cases for the data-driven tests
 tests/
   api/                API tests (run once, in the "api" project)
@@ -68,6 +69,9 @@ playwright.config.ts
 - **Fast and reliable set-up.** Everything that is not the subject of a test (account, login, books, cart contents) is prepared through the API. The UI is used only for what the test checks.
 - **Isolated test data.** Every test creates its own customer and its own books with unique names (`randomUUID`), so tests run in parallel without affecting each other. Tests never rely on the seeded books or their stock.
 - **Exact expected values.** Expected prices, totals and counts come from the data the test created and from the business rules in the course README — never from values read on the page first.
+- **No magic numbers.** A number that stands for a business rule (the shipping fee, the quantity limit) has a name in `test-data/business-rules.ts`. Expected totals are still written out by hand from the rules, so the tests do not repeat the app's own calculation and a wrong calculation in the app is caught.
+- **Boundary values.** Both sides of every limit that is tested: €49.99 / €50.00 for free shipping, 7 / 8 characters for the password, 3 / 4 / 5 digits for the postcode, 0 / 10 / 11 copies in the cart.
+- **Naming.** `describe` = business case code + rule ("D5, G3: an order needs a postcode of exactly 4 digits"); `test` = subject + expected result ("postcode "123" is rejected and no order is created"). The report reads as a list of business rules.
 - **No hard-coded texts in tests.** Every message the app shows is in `test-data/messages.ts`. If the app changes a message, it is changed there only.
 - **Cleanup.** Test books are deleted after each test (this also removes them from every cart). The API cannot delete accounts or orders, so every test that changes data uses its own new customer instead.
 - **Configuration.** Separate `api`, `chrome` and `firefox` projects; `fullyParallel`; the app is started by `webServer` and checked through `/api/health`; screenshot, video and trace are kept for failed tests; retries and `forbidOnly` only on CI.
@@ -78,23 +82,23 @@ playwright.config.ts
 
 Codes from section 4 of the course README.
 
-| Area                    | Case                                                                          | Test                                                            | Type |
-| ----------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------- | ---- |
-| A. Accounts             | A1 register and log in                                                        | `tests/ui/accounts.spec.ts`                                     | UI   |
-|                         | A2 invalid registration data (4 cases, data-driven)                           | `tests/ui/accounts.spec.ts`                                     | UI   |
-|                         | A3 an email can be registered only once (any letter case)                     | `tests/ui/accounts.spec.ts`                                     | UI   |
-|                         | A6 guest is asked to log in and returns to the page                           | `tests/ui/accounts.spec.ts`                                     | UI   |
-| B. Catalog              | B1, B2 search and genre filter                                                | `tests/ui/catalog.spec.ts`                                      | UI   |
-|                         | B6 an out-of-stock book cannot be added to the cart                           | `tests/api/orders.api.spec.ts`                                  | API  |
-| C. Cart                 | C1, C2 quantity change updates line, totals and badge                         | `tests/ui/cart.spec.ts`                                         | UI   |
-|                         | C4 the order is refused when the book sold out                                | `tests/api/orders.api.spec.ts`                                  | API  |
-| D. Checkout and pricing | D1, D3, D6 order with a promo code; cart emptied, stock reduced               | `tests/ui/checkout.spec.ts`                                     | UI   |
-|                         | D2, D3, D4 shipping threshold, promo codes, rounding (5 cases, data-driven)   | `tests/api/pricing.api.spec.ts`                                 | API  |
-|                         | D3 unknown promo code is rejected                                             | `tests/api/pricing.api.spec.ts`                                 | API  |
-|                         | D5 postcode must be exactly 4 digits                                          | `tests/api/orders.api.spec.ts`                                  | API  |
-| F. Administration       | F5 guests and customers cannot add books                                      | `tests/api/permissions.api.spec.ts`                             | API  |
-| G. API contract         | G1, G5 register and login responses, no password returned                     | `tests/api/register.api.spec.ts`, `tests/api/auth.api.spec.ts`  | API  |
-|                         | G2 401 without a token, 403 for the wrong role                                | `tests/api/permissions.api.spec.ts`                             | API  |
-|                         | G3, G4 400 for invalid data, 404 for an unknown promo code, 409 for conflicts | `tests/api/pricing.api.spec.ts`, `tests/api/orders.api.spec.ts` | API  |
+| Area                    | Case                                                                                                  | Test                                                            | Type |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---- |
+| A. Accounts             | A1 register and log in                                                                                | `tests/ui/accounts.spec.ts`                                     | UI   |
+|                         | A2 invalid registration data (4 cases, data-driven); shortest valid name and password (API)           | `tests/ui/accounts.spec.ts`                                     | UI   |
+|                         | A3 an email can be registered only once (any letter case)                                             | `tests/ui/accounts.spec.ts`                                     | UI   |
+|                         | A6 guest is asked to log in and returns to the page                                                   | `tests/ui/accounts.spec.ts`                                     | UI   |
+| B. Catalog              | B1, B2 search and genre filter                                                                        | `tests/ui/catalog.spec.ts`                                      | UI   |
+|                         | B6 an out-of-stock book cannot be added to the cart                                                   | `tests/api/orders.api.spec.ts`                                  | API  |
+| C. Cart                 | C1, C2 quantity change updates line, totals and badge                                                 | `tests/ui/cart.spec.ts`                                         | UI   |
+|                         | C4 1–10 copies per book (0 and 11 rejected, 10 accepted); the order is refused when the book sold out | `tests/api/cart.api.spec.ts`, `tests/api/orders.api.spec.ts`    | API  |
+| D. Checkout and pricing | D1, D3, D6 order with a promo code; cart emptied, stock reduced                                       | `tests/ui/checkout.spec.ts`                                     | UI   |
+|                         | D2, D3, D4 shipping threshold, promo codes, rounding (5 cases, data-driven)                           | `tests/api/pricing.api.spec.ts`                                 | API  |
+|                         | D3 unknown promo code is rejected                                                                     | `tests/api/pricing.api.spec.ts`                                 | API  |
+|                         | D5 postcode must be exactly 4 digits (3 digits, 5 digits, letters)                                    | `tests/api/orders.api.spec.ts`                                  | API  |
+| F. Administration       | F5 guests and customers cannot add books                                                              | `tests/api/permissions.api.spec.ts`                             | API  |
+| G. API contract         | G1, G5 register and login responses, no password returned                                             | `tests/api/register.api.spec.ts`, `tests/api/auth.api.spec.ts`  | API  |
+|                         | G2 401 without a token, 403 for the wrong role                                                        | `tests/api/permissions.api.spec.ts`                             | API  |
+|                         | G3, G4 400 for invalid data, 404 for an unknown promo code, 409 for conflicts                         | `tests/api/pricing.api.spec.ts`, `tests/api/orders.api.spec.ts` | API  |
 
-In total: 10 UI tests (run in two browsers) and 14 API tests.
+In total: 10 UI tests (run in two browsers) and 19 API tests.

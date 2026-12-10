@@ -21,8 +21,8 @@ export const invalidRegistrations: InvalidRegistration[] = [
     error: REGISTRATION_ERRORS.invalidEmail,
   },
   {
-    title: "a password shorter than 8 characters",
-    data: { password: "short1" },
+    title: "a 7-character password (one below the minimum of 8)",
+    data: { password: "abcdef1" },
     error: REGISTRATION_ERRORS.weakPassword,
   },
   {

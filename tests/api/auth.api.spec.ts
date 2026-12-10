@@ -3,18 +3,20 @@ import { expectStatus } from "../../api/expectStatus";
 import type { LoginResponse } from "../../api/types";
 import { CUSTOMER } from "../../test-data/users";
 
-test("G1, G5: login returns a token and the user without the password", async ({
-  guestApi,
-}) => {
-  const response = await guestApi.auth.login(CUSTOMER);
+test.describe("G1, G5: login through the API", () => {
+  test("valid credentials return a token and the user without the password", async ({
+    guestApi,
+  }) => {
+    const response = await guestApi.auth.login(CUSTOMER);
 
-  const body = await expectStatus<LoginResponse>(response, 200);
-  expect(body.token).toEqual(expect.any(String));
-  expect(body.user).toEqual({
-    id: expect.any(Number),
-    name: CUSTOMER.name,
-    email: CUSTOMER.email,
-    role: "customer",
+    const body = await expectStatus<LoginResponse>(response, 200);
+    expect(body.token).toEqual(expect.any(String));
+    expect(body.user).toEqual({
+      id: expect.any(Number),
+      name: CUSTOMER.name,
+      email: CUSTOMER.email,
+      role: "customer",
+    });
+    expect(body.user).not.toHaveProperty("password");
   });
-  expect(body.user).not.toHaveProperty("password");
 });

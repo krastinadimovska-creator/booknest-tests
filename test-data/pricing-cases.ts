@@ -5,10 +5,10 @@ import type { PriceSummary } from "../api/types";
 
 export interface PricingCase {
   title: string;
-  price: number; // price of one copy of the test book
+  price: number; // EUR, price of one copy of the test book
   quantity: number;
   promo?: string;
-  expected: PriceSummary;
+  expected: PriceSummary; // EUR, worked out by hand
 }
 
 export const pricingCases: PricingCase[] = [

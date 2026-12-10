@@ -1,3 +1,5 @@
+import { MAX_QUANTITY, MIN_QUANTITY } from "./business-rules";
+
 // Every text the tests expect from BookNest, in one place.
 // If the application changes a message, it is changed here and nowhere else.
 // Sources: README "Business rules", the API error messages and the pages in app/public.
@@ -8,6 +10,7 @@ export const API_ERRORS = {
   invalidPromo: "Promo code is not valid",
   invalidPostcode: "Postcode must be exactly 4 digits",
   outOfStock: (title: string) => `"${title}" is out of stock`,
+  invalidQuantity: `Quantity must be a whole number from ${MIN_QUANTITY} to ${MAX_QUANTITY}`,
 } as const;
 
 // Shown by the API and, word for word, on the registration page.

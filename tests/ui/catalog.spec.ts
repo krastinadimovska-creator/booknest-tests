@@ -3,7 +3,7 @@ import { uniqueId } from "../../test-data/factories";
 import { UI_TEXTS } from "../../test-data/messages";
 
 test.describe("B1, B2: search and genre filter show exactly the matching books", () => {
-  test("search by a word in the title, then narrow down by genre", async ({
+  test("a title search finds both books, the genre filter keeps only the Fantasy one", async ({
     books,
     catalogPage,
   }) => {

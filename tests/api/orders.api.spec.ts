@@ -5,7 +5,8 @@ import { buildAddress } from "../../test-data/factories";
 import { API_ERRORS } from "../../test-data/messages";
 
 test.describe("D5, G3: an order needs a postcode of exactly 4 digits", () => {
-  for (const postcode of ["123", "12345"]) {
+  // One digit too few, one too many, and letters instead of digits.
+  for (const postcode of ["123", "12345", "12a4"]) {
     test(`postcode "${postcode}" is rejected and no order is created`, async ({
       customer,
       books,
@@ -43,7 +44,7 @@ test.describe("B6, C4: an out-of-stock book cannot be bought", () => {
     });
   });
 
-  test("the last copy sells out while it is in the cart: the order is refused", async ({
+  test("an order is refused when the last copy sells out while it is in the cart", async ({
     customer,
     adminApi,
     books,

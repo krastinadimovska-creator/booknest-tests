@@ -11,8 +11,8 @@ const PORT = 3003;
 const BASE_URL = process.env.BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
-  timeout: 30_000,
-  expect: { timeout: 5_000 },
+  timeout: 30_000, // ms: at most 30 s per test
+  expect: { timeout: 5_000 }, // ms: a web-first check waits at most 5 s
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

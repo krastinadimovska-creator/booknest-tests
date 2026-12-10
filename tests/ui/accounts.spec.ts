@@ -4,7 +4,7 @@ import { REGISTRATION_ERRORS, UI_TEXTS } from "../../test-data/messages";
 import { invalidRegistrations } from "../../test-data/registration-cases";
 
 test.describe("A1: a visitor creates an account and logs in", () => {
-  test("registers, is sent to the login page and logs in with the new account", async ({
+  test("a new visitor registers, is sent to the login page and logs in with the new account", async ({
     page,
     registerPage,
     loginPage,
@@ -34,7 +34,7 @@ test.describe("A1: a visitor creates an account and logs in", () => {
 
 test.describe("A2: registration rejects invalid data and says why", () => {
   for (const { title, data, error } of invalidRegistrations) {
-    test(`rejects ${title}`, async ({ page, registerPage }) => {
+    test(`${title} is rejected`, async ({ page, registerPage }) => {
       await registerPage.open();
       await registerPage.register(buildUser(data));
 
@@ -46,7 +46,7 @@ test.describe("A2: registration rejects invalid data and says why", () => {
 });
 
 test.describe("A3: an email can be registered only once", () => {
-  test("rejects a second registration with the same email in different letter case", async ({
+  test("a second registration with the same email in capitals is rejected", async ({
     customer,
     registerPage,
   }) => {
@@ -64,7 +64,7 @@ test.describe("A3: an email can be registered only once", () => {
 });
 
 test.describe("A6: a guest who opens a protected page logs in and returns to it", () => {
-  test("opening the cart as a guest asks for login, then shows the cart", async ({
+  test("a guest who opens the cart is asked to log in and then sees the cart", async ({
     page,
     customer,
     cartPage,
