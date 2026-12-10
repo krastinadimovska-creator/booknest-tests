@@ -58,3 +58,26 @@ test.describe("A3: an email can be registered only once", () => {
     );
   });
 });
+
+test.describe("A6: a guest who opens a protected page logs in and returns to it", () => {
+  test("opening the cart as a guest asks for login, then shows the cart", async ({
+    page,
+    customer,
+    cartPage,
+    loginPage,
+    header,
+  }) => {
+    // `customer` exists, but this browser is not logged in yet.
+    await cartPage.open();
+
+    await expect(page).toHaveURL(/\/login\?returnTo=%2Fcart$/);
+
+    await loginPage.logIn(customer.credentials);
+
+    await expect(page).toHaveURL(/\/cart$/);
+    await expect(cartPage.heading).toHaveText(UI_TEXTS.cartHeading);
+    await expect(header.currentUser).toHaveText(
+      UI_TEXTS.greeting(customer.user.name),
+    );
+  });
+});

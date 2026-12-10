@@ -22,4 +22,12 @@ export const UI_TEXTS = {
   greeting: (name: string) => `Hello, ${name}`,
   booksFound: (count: number) =>
     count === 1 ? "1 book found" : `${count} books found`,
+  cartHeading: "Your cart",
+  cartUpdated: "Cart updated",
+  freeShipping: "FREE",
+  promoApplied: (code: string, percent: number) =>
+    `Promo code ${code} applied: ${percent}% off`,
+  orderPlaced: "Thank you! Your order has been placed.",
+  // The app shows money as "€" + two decimals (formatPrice in app/public/app.js).
+  price: (amount: number) => `€${amount.toFixed(2)}`,
 } as const;

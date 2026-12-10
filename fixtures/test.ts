@@ -5,7 +5,8 @@
 //   customer      a brand-new customer (unique email), registered and logged in through the API
 //   customerPage  the browser page, already logged in as that customer
 //   books         creates books through the admin API and deletes them after the test
-//   header, loginPage, registerPage, catalogPage   page objects, ready to use
+//   header, loginPage, registerPage, catalogPage,
+//   cartPage, checkoutPage, orderPage            page objects, ready to use
 //
 // Everything is prepared through the API, so no test spends time clicking through login.
 import {
@@ -27,9 +28,12 @@ import type {
   RegisterInput,
   User,
 } from "../api/types";
+import { CartPage } from "../pages/CartPage";
 import { CatalogPage } from "../pages/CatalogPage";
+import { CheckoutPage } from "../pages/CheckoutPage";
 import { HeaderComponent } from "../pages/HeaderComponent";
 import { LoginPage } from "../pages/LoginPage";
+import { OrderPage } from "../pages/OrderPage";
 import { RegisterPage } from "../pages/RegisterPage";
 import { buildBook, buildUser } from "../test-data/factories";
 import { ADMIN } from "../test-data/users";
@@ -66,6 +70,9 @@ type Fixtures = {
   loginPage: LoginPage;
   registerPage: RegisterPage;
   catalogPage: CatalogPage;
+  cartPage: CartPage;
+  checkoutPage: CheckoutPage;
+  orderPage: OrderPage;
 };
 
 type Playwright = PlaywrightWorkerArgs["playwright"];
@@ -174,6 +181,15 @@ export const test = base.extend<Fixtures>({
   },
   catalogPage: async ({ page }, use) => {
     await use(new CatalogPage(page));
+  },
+  cartPage: async ({ page }, use) => {
+    await use(new CartPage(page));
+  },
+  checkoutPage: async ({ page }, use) => {
+    await use(new CheckoutPage(page));
+  },
+  orderPage: async ({ page }, use) => {
+    await use(new OrderPage(page));
   },
 });
 
