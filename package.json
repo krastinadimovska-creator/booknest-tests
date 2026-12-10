@@ -10,6 +10,7 @@
     "test:chrome": "playwright test --project=chrome",
     "test:firefox": "playwright test --project=firefox",
     "test:api": "playwright test --project=api",
+    "test:smoke": "playwright test --grep @smoke",
     "test:shard1": "playwright test --shard=1/2",
     "test:shard2": "playwright test --shard=2/2",
     "report": "playwright show-report",

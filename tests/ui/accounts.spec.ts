@@ -4,32 +4,31 @@ import { REGISTRATION_ERRORS, UI_TEXTS } from "../../test-data/messages";
 import { invalidRegistrations } from "../../test-data/registration-cases";
 
 test.describe("A1: a visitor creates an account and logs in", () => {
-  test("a new visitor registers, is sent to the login page and logs in with the new account", async ({
-    page,
-    registerPage,
-    loginPage,
-    header,
-  }) => {
-    const newUser = buildUser();
+  test(
+    "a new visitor registers, is sent to the login page and logs in with the new account",
+    { tag: "@smoke" },
+    async ({ page, registerPage, loginPage, header }) => {
+      const newUser = buildUser();
 
-    await test.step("Register a new account", async () => {
-      await registerPage.open();
-      await registerPage.register(newUser);
+      await test.step("Register a new account", async () => {
+        await registerPage.open();
+        await registerPage.register(newUser);
 
-      await expect(page).toHaveURL(/\/login\?registered=1$/);
-      await expect(loginPage.message).toHaveText(UI_TEXTS.accountCreated);
-    });
+        await expect(page).toHaveURL(/\/login\?registered=1$/);
+        await expect(loginPage.message).toHaveText(UI_TEXTS.accountCreated);
+      });
 
-    await test.step("Log in with the new account", async () => {
-      await loginPage.logIn(newUser);
+      await test.step("Log in with the new account", async () => {
+        await loginPage.logIn(newUser);
 
-      // The catalog adds its filters to the address (?search=&genre=...), so only the path is checked.
-      await expect(page).toHaveURL((url) => url.pathname === "/");
-      await expect(header.currentUser).toHaveText(
-        UI_TEXTS.greeting(newUser.name),
-      );
-    });
-  });
+        // The catalog adds its filters to the address (?search=&genre=...), so only the path is checked.
+        await expect(page).toHaveURL((url) => url.pathname === "/");
+        await expect(header.currentUser).toHaveText(
+          UI_TEXTS.greeting(newUser.name),
+        );
+      });
+    },
+  );
 });
 
 test.describe("A2: registration rejects invalid data and says why", () => {

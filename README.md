@@ -23,6 +23,7 @@ npx playwright install chromium firefox
 | UI tests in Chrome only                     | `npm run test:chrome`                         |
 | UI tests in Firefox only                    | `npm run test:firefox`                        |
 | API tests only                              | `npm run test:api`                            |
+| Smoke tests only (the main path)            | `npm run test:smoke`                          |
 | First / second half (sharding)              | `npm run test:shard1` / `npm run test:shard2` |
 | With a visible browser                      | `npm run test:chrome -- --headed`             |
 | Interactive UI mode                         | `npx playwright test --ui`                    |
@@ -79,6 +80,7 @@ playwright.config.ts
 - **No magic numbers.** A number that stands for a business rule (the shipping fee, the quantity limit) has a name in `test-data/business-rules.ts`. Expected totals are still written out by hand from the rules, so the tests do not repeat the app's own calculation and a wrong calculation in the app is caught.
 - **Boundary values.** Both sides of every limit that is tested: €49.99 / €50.00 for free shipping, 7 / 8 characters for the password, 3 / 4 / 5 digits for the postcode, 0 / 10 / 11 copies in the cart.
 - **Naming.** `describe` = business case code + rule ("D5, G3: an order needs a postcode of exactly 4 digits"); `test` = subject + expected result ("postcode "123" is rejected and no order is created"). The report reads as a list of business rules.
+- **Tags.** One test per main step (log in, register, search, cart, order) is tagged `@smoke`. `npm run test:smoke` runs only these and shows in seconds whether the app works at all — for example right after a deploy. The tag does not depend on the folders: each test stays in the file of its area.
 - **No hard-coded texts in tests.** Every message the app shows is in `test-data/messages.ts`. If the app changes a message, it is changed there only.
 - **Cleanup.** Test books are deleted after each test (this also removes them from every cart). The API cannot delete accounts or orders, so every test that changes data uses its own new customer instead.
 - **Configuration.** Separate `api`, `chrome` and `firefox` projects; `fullyParallel`; the app is started by `webServer` and checked through `/api/health`; screenshot, video and trace are kept for failed tests; retries and `forbidOnly` only on CI.
