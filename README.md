@@ -38,6 +38,7 @@ To run against another server, set `BASE_URL` (for example `BASE_URL=https://sta
 app/                  BookNest itself (not modified)
 api/
   types.ts            request and response types of the API
+  expectStatus.ts     checks the status code and returns the typed body
   clients/            typed API clients: AuthApi, BooksApi, CartApi, OrdersApi, PromoApi
 pages/                page objects: Catalog, Login, Register, Cart, Checkout, Order + HeaderComponent
 fixtures/test.ts      custom fixtures (test.extend); every test imports `test` and `expect` from here
@@ -60,6 +61,7 @@ playwright.config.ts
 - **Fixtures instead of set-up code in tests.** A test asks for what it needs by name:
   - `customer` — a brand-new customer, registered and logged in through the API;
   - `customerPage` — the browser, already logged in as that customer (no clicking through the login form);
+  - `guestApi` — API clients without a login (public endpoints, 401 checks);
   - `adminApi` — API clients acting as the admin;
   - `books` — creates books through the admin API and deletes them after the test;
   - every page object (`catalogPage`, `cartPage`, …).
@@ -69,6 +71,7 @@ playwright.config.ts
 - **No hard-coded texts in tests.** Every message the app shows is in `test-data/messages.ts`. If the app changes a message, it is changed there only.
 - **Cleanup.** Test books are deleted after each test (this also removes them from every cart). The API cannot delete accounts or orders, so every test that changes data uses its own new customer instead.
 - **Configuration.** Separate `api`, `chrome` and `firefox` projects; `fullyParallel`; the app is started by `webServer` and checked through `/api/health`; screenshot, video and trace are kept for failed tests; retries and `forbidOnly` only on CI.
+- **Fast diagnosis of failures.** Failed tests keep a screenshot, a video and a trace (each step with before/after snapshots, DOM, console and network). Long UI tests are split into named `test.step`s, so the report shows in which step a test failed. API status codes are checked with `expectStatus`, which puts the server's answer in the failure message (`…/api/orders answered 400: {"error":"Postcode must be exactly 4 digits"}`), not only the numbers.
 - **Credentials.** The demo accounts in `test-data/users.ts` are the public demo accounts of the course. In a real project they would come from environment variables (for example a `.env` file that is not committed), never from the code.
 
 ## Covered business cases

@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/test";
+import { expectStatus } from "../../api/expectStatus";
 import type { Order } from "../../api/types";
 import { buildAddress } from "../../test-data/factories";
 import { API_ERRORS } from "../../test-data/messages";
@@ -16,13 +17,13 @@ test.describe("D5, G3: an order needs a postcode of exactly 4 digits", () => {
         shipping: buildAddress({ postcode }),
       });
 
-      expect(response.status()).toBe(400);
-      expect(await response.json()).toEqual({
+      expect(await expectStatus(response, 400)).toEqual({
         error: API_ERRORS.invalidPostcode,
       });
-      const orders = (await (
-        await customer.api.orders.list()
-      ).json()) as Order[];
+      const orders = await expectStatus<Order[]>(
+        await customer.api.orders.list(),
+        200,
+      );
       expect(orders).toEqual([]);
     });
   }
@@ -37,8 +38,7 @@ test.describe("B6, C4: an out-of-stock book cannot be bought", () => {
 
     const response = await customer.api.cart.addItem(book.id, 1);
 
-    expect(response.status()).toBe(409);
-    expect(await response.json()).toEqual({
+    expect(await expectStatus(response, 409)).toEqual({
       error: API_ERRORS.outOfStock(book.title),
     });
   });
@@ -57,11 +57,13 @@ test.describe("B6, C4: an out-of-stock book cannot be bought", () => {
       shipping: buildAddress(),
     });
 
-    expect(response.status()).toBe(409);
-    expect(await response.json()).toEqual({
+    expect(await expectStatus(response, 409)).toEqual({
       error: API_ERRORS.outOfStock(book.title),
     });
-    const orders = (await (await customer.api.orders.list()).json()) as Order[];
+    const orders = await expectStatus<Order[]>(
+      await customer.api.orders.list(),
+      200,
+    );
     expect(orders).toEqual([]);
   });
 });

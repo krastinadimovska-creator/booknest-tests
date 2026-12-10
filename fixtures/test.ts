@@ -1,6 +1,7 @@
 // Custom fixtures for BookNest. A test asks for what it needs by name, Playwright prepares it
 // before the test and cleans it up afterwards. Tests import `test` and `expect` from here.
 //
+//   guestApi      API clients without a login (for public endpoints and 401 checks)
 //   adminApi      API clients that act as the demo admin
 //   customer      a brand-new customer (unique email), registered and logged in through the API
 //   customerPage  the browser page, already logged in as that customer
@@ -20,6 +21,8 @@ import { AuthApi } from "../api/clients/AuthApi";
 import { BooksApi } from "../api/clients/BooksApi";
 import { CartApi } from "../api/clients/CartApi";
 import { OrdersApi } from "../api/clients/OrdersApi";
+import { PromoApi } from "../api/clients/PromoApi";
+import { expectStatus } from "../api/expectStatus";
 import type {
   Book,
   CreateBookInput,
@@ -41,12 +44,13 @@ import { ADMIN } from "../test-data/users";
 // Where the app keeps the session in the browser (see app/public/app.js).
 const SESSION_KEYS = { token: "booknest.token", user: "booknest.user" };
 
-// All API clients, acting as one logged-in user.
+// All API clients, acting as one user (or as a guest).
 export interface ApiClients {
   auth: AuthApi;
   books: BooksApi;
   cart: CartApi;
   orders: OrdersApi;
+  promo: PromoApi;
 }
 
 export interface Customer {
@@ -62,6 +66,7 @@ export interface BooksData {
 }
 
 type Fixtures = {
+  guestApi: ApiClients;
   adminApi: ApiClients;
   customer: Customer;
   customerPage: Page;
@@ -85,10 +90,20 @@ async function logIn(
 ): Promise<LoginResponse> {
   const context = await playwright.request.newContext({ baseURL });
   const response = await new AuthApi(context).login(credentials);
-  expect(response.status(), `login as ${credentials.email}`).toBe(200);
-  const body = (await response.json()) as LoginResponse;
+  const body = await expectStatus<LoginResponse>(response, 200);
   await context.dispose();
   return body;
+}
+
+// The same set of clients on top of any request context.
+function clientsFor(context: APIRequestContext): ApiClients {
+  return {
+    auth: new AuthApi(context),
+    books: new BooksApi(context),
+    cart: new CartApi(context),
+    orders: new OrdersApi(context),
+    promo: new PromoApi(context),
+  };
 }
 
 // A request context that sends the token with every call, and the clients built on it.
@@ -101,16 +116,15 @@ async function authorizedClients(
     baseURL,
     extraHTTPHeaders: { Authorization: `Bearer ${token}` },
   });
-  const api = {
-    auth: new AuthApi(context),
-    books: new BooksApi(context),
-    cart: new CartApi(context),
-    orders: new OrdersApi(context),
-  };
-  return { context, api };
+  return { context, api: clientsFor(context) };
 }
 
 export const test = base.extend<Fixtures>({
+  // The built-in `request` sends no token, so these clients act as a guest.
+  guestApi: async ({ request }, use) => {
+    await use(clientsFor(request));
+  },
+
   adminApi: async ({ playwright, baseURL }, use) => {
     const { token } = await logIn(playwright, baseURL, ADMIN);
     const { context, api } = await authorizedClients(
@@ -128,7 +142,7 @@ export const test = base.extend<Fixtures>({
     const credentials = buildUser();
     const registerContext = await playwright.request.newContext({ baseURL });
     const registered = await new AuthApi(registerContext).register(credentials);
-    expect(registered.status(), "register a test customer").toBe(201);
+    await expectStatus(registered, 201);
     await registerContext.dispose();
 
     const { token, user } = await logIn(playwright, baseURL, credentials);
@@ -159,8 +173,7 @@ export const test = base.extend<Fixtures>({
     await use({
       async create(overrides = {}) {
         const response = await adminApi.books.create(buildBook(overrides));
-        expect(response.status(), "create a test book").toBe(201);
-        const book = (await response.json()) as Book;
+        const book = await expectStatus<Book>(response, 201);
         createdIds.push(book.id);
         return book;
       },

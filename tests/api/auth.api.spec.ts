@@ -1,17 +1,14 @@
 import { test, expect } from "../../fixtures/test";
-import { AuthApi } from "../../api/clients/AuthApi";
+import { expectStatus } from "../../api/expectStatus";
 import type { LoginResponse } from "../../api/types";
 import { CUSTOMER } from "../../test-data/users";
 
 test("G1, G5: login returns a token and the user without the password", async ({
-  request,
+  guestApi,
 }) => {
-  const authApi = new AuthApi(request);
+  const response = await guestApi.auth.login(CUSTOMER);
 
-  const response = await authApi.login(CUSTOMER);
-
-  expect(response.status()).toBe(200);
-  const body = (await response.json()) as LoginResponse;
+  const body = await expectStatus<LoginResponse>(response, 200);
   expect(body.token).toEqual(expect.any(String));
   expect(body.user).toEqual({
     id: expect.any(Number),

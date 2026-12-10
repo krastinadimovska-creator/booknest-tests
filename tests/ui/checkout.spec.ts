@@ -1,4 +1,6 @@
 import { test, expect } from "../../fixtures/test";
+import { expectStatus } from "../../api/expectStatus";
+import type { Book, Cart } from "../../api/types";
 import { buildAddress } from "../../test-data/factories";
 import { UI_TEXTS } from "../../test-data/messages";
 
@@ -16,32 +18,40 @@ test.describe("D1, D3, D6: a customer places an order with a promo code", () => 
     await customer.api.cart.addItem(book.id, 2);
     const address = buildAddress();
 
-    await checkoutPage.open();
-    await checkoutPage.applyPromo("WELCOME10");
+    await test.step("Apply the promo code WELCOME10", async () => {
+      await checkoutPage.open();
+      await checkoutPage.applyPromo("WELCOME10");
 
-    // Expected values from the README rules: 2 x 30.00 = 60.00, 10% off = 6.00,
-    // 54.00 is €50 or more -> free shipping.
-    await expect(checkoutPage.message).toHaveText(
-      UI_TEXTS.promoApplied("WELCOME10", 10),
-    );
-    await expect(checkoutPage.discount).toHaveText(`-${UI_TEXTS.price(6)}`);
-    await expect(checkoutPage.total).toHaveText(UI_TEXTS.price(54));
+      // Expected values from the README rules: 2 x 30.00 = 60.00, 10% off = 6.00,
+      // 54.00 is €50 or more -> free shipping.
+      await expect(checkoutPage.message).toHaveText(
+        UI_TEXTS.promoApplied("WELCOME10", 10),
+      );
+      await expect(checkoutPage.discount).toHaveText(`-${UI_TEXTS.price(6)}`);
+      await expect(checkoutPage.total).toHaveText(UI_TEXTS.price(54));
+    });
 
-    await checkoutPage.placeOrder(address);
+    await test.step("Place the order and see the confirmation", async () => {
+      await checkoutPage.placeOrder(address);
 
-    await expect(page).toHaveURL(/\/orders\/\d+\?placed=1$/);
-    await expect(orderPage.message).toHaveText(UI_TEXTS.orderPlaced);
-    await expect(orderPage.status).toHaveText("placed");
-    await expect(orderPage.items).toHaveCount(1);
-    await expect(orderPage.items).toContainText(book.title);
-    await expect(orderPage.shipping).toHaveText(UI_TEXTS.freeShipping);
-    await expect(orderPage.total).toHaveText(UI_TEXTS.price(54));
-    await expect(orderPage.shippingAddress).toContainText(address.fullName);
+      await expect(page).toHaveURL(/\/orders\/\d+\?placed=1$/);
+      await expect(orderPage.message).toHaveText(UI_TEXTS.orderPlaced);
+      await expect(orderPage.status).toHaveText("placed");
+      await expect(orderPage.items).toHaveCount(1);
+      await expect(orderPage.items).toContainText(book.title);
+      await expect(orderPage.shipping).toHaveText(UI_TEXTS.freeShipping);
+      await expect(orderPage.total).toHaveText(UI_TEXTS.price(54));
+      await expect(orderPage.shippingAddress).toContainText(address.fullName);
+    });
 
-    // D6, checked through the API: the cart is empty and 2 copies left the stock.
-    const cart = await (await customer.api.cart.get()).json();
-    expect(cart.items).toEqual([]);
-    const bookAfter = await (await customer.api.books.get(book.id)).json();
-    expect(bookAfter.stock).toBe(8);
+    await test.step("The cart is empty and 2 copies left the stock (API)", async () => {
+      const cart = await expectStatus<Cart>(await customer.api.cart.get(), 200);
+      expect(cart.items).toEqual([]);
+      const bookAfter = await expectStatus<Book>(
+        await customer.api.books.get(book.id),
+        200,
+      );
+      expect(bookAfter.stock).toBe(8);
+    });
   });
 });

@@ -12,19 +12,23 @@ test.describe("A1: a visitor creates an account and logs in", () => {
   }) => {
     const newUser = buildUser();
 
-    await registerPage.open();
-    await registerPage.register(newUser);
+    await test.step("Register a new account", async () => {
+      await registerPage.open();
+      await registerPage.register(newUser);
 
-    await expect(page).toHaveURL(/\/login\?registered=1$/);
-    await expect(loginPage.message).toHaveText(UI_TEXTS.accountCreated);
+      await expect(page).toHaveURL(/\/login\?registered=1$/);
+      await expect(loginPage.message).toHaveText(UI_TEXTS.accountCreated);
+    });
 
-    await loginPage.logIn(newUser);
+    await test.step("Log in with the new account", async () => {
+      await loginPage.logIn(newUser);
 
-    // The catalog adds its filters to the address (?search=&genre=...), so only the path is checked.
-    await expect(page).toHaveURL((url) => url.pathname === "/");
-    await expect(header.currentUser).toHaveText(
-      UI_TEXTS.greeting(newUser.name),
-    );
+      // The catalog adds its filters to the address (?search=&genre=...), so only the path is checked.
+      await expect(page).toHaveURL((url) => url.pathname === "/");
+      await expect(header.currentUser).toHaveText(
+        UI_TEXTS.greeting(newUser.name),
+      );
+    });
   });
 });
 
@@ -68,16 +72,20 @@ test.describe("A6: a guest who opens a protected page logs in and returns to it"
     header,
   }) => {
     // `customer` exists, but this browser is not logged in yet.
-    await cartPage.open();
+    await test.step("Open the cart as a guest", async () => {
+      await cartPage.open();
 
-    await expect(page).toHaveURL(/\/login\?returnTo=%2Fcart$/);
+      await expect(page).toHaveURL(/\/login\?returnTo=%2Fcart$/);
+    });
 
-    await loginPage.logIn(customer.credentials);
+    await test.step("Log in and return to the cart", async () => {
+      await loginPage.logIn(customer.credentials);
 
-    await expect(page).toHaveURL(/\/cart$/);
-    await expect(cartPage.heading).toHaveText(UI_TEXTS.cartHeading);
-    await expect(header.currentUser).toHaveText(
-      UI_TEXTS.greeting(customer.user.name),
-    );
+      await expect(page).toHaveURL(/\/cart$/);
+      await expect(cartPage.heading).toHaveText(UI_TEXTS.cartHeading);
+      await expect(header.currentUser).toHaveText(
+        UI_TEXTS.greeting(customer.user.name),
+      );
+    });
   });
 });
