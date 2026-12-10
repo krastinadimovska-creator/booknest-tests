@@ -1,5 +1,7 @@
 # BookNest — Playwright + TypeScript test framework
 
+[![Playwright tests](https://github.com/krastinadimovska-creator/booknest-tests/actions/workflows/playwright.yml/badge.svg)](https://github.com/krastinadimovska-creator/booknest-tests/actions/workflows/playwright.yml)
+
 Automated UI and API tests for **BookNest**, a demo online bookstore. Final project of the Skillo QA Automation course (Module 2: Playwright + TypeScript).
 
 The application under test is in `app/`. It is an **unchanged copy** of the course version (2 December 2026). The tests start it themselves, so there is nothing to run by hand.
@@ -32,6 +34,10 @@ npx playwright install chromium firefox
 
 To run against another server, set `BASE_URL` (for example `BASE_URL=https://staging.example.com npm run test:final`). The local server is then not started.
 
+## Continuous integration
+
+GitHub Actions (`.github/workflows/playwright.yml`) runs the whole suite on every push and pull request to `main`. The tests are split into 2 shards that run at the same time; their results are merged into one HTML report, attached to the run as the `html-report` artifact (Actions tab → the run → Artifacts). On CI, failed tests are retried up to 2 times and a forgotten `test.only` fails the run.
+
 ## Project structure
 
 ```
@@ -52,6 +58,7 @@ tests/
   api/                API tests (run once, in the "api" project)
   ui/                 UI tests (run in the "chrome" and "firefox" projects)
 playwright.config.ts
+.github/workflows/    CI: the suite in 2 parallel shards + a merged HTML report
 ```
 
 ## Design decisions
